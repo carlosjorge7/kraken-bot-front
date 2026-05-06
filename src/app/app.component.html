@@ -1,0 +1,61 @@
+<mat-toolbar color="primary" class="app-toolbar">
+  <div class="toolbar-content">
+    <div class="toolbar-left">
+      <mat-icon class="toolbar-icon">show_chart</mat-icon>
+      <span class="toolbar-title">{{ title }}</span>
+    </div>
+
+    <nav class="toolbar-nav">
+      <a mat-button routerLink="/dashboard" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: true }">
+        <mat-icon>dashboard</mat-icon>
+        Dashboard
+      </a>
+      <a mat-button routerLink="/predictions" routerLinkActive="active-link">
+        <mat-icon>analytics</mat-icon>
+        Predicciones
+      </a>
+      <a mat-button routerLink="/alerts" routerLinkActive="active-link">
+        <mat-icon>notifications</mat-icon>
+        Alertas
+      </a>
+      <a mat-button routerLink="/backtesting" routerLinkActive="active-link">
+        <mat-icon>bar_chart</mat-icon>
+        Backtesting
+      </a>
+    </nav>
+
+    <button mat-icon-button class="mobile-menu-btn" [matMenuTriggerFor]="mobileMenu" aria-label="Abrir menú">
+      <mat-icon>menu</mat-icon>
+    </button>
+
+    <mat-menu #mobileMenu="matMenu">
+      <a mat-menu-item routerLink="/dashboard" routerLinkActive="active-menu-item" [routerLinkActiveOptions]="{ exact: true }">
+        <mat-icon>dashboard</mat-icon>
+        <span>Dashboard</span>
+      </a>
+      <a mat-menu-item routerLink="/predictions" routerLinkActive="active-menu-item">
+        <mat-icon>analytics</mat-icon>
+        <span>Predicciones</span>
+      </a>
+      <a mat-menu-item routerLink="/alerts" routerLinkActive="active-menu-item">
+        <mat-icon>notifications</mat-icon>
+        <span>Alertas</span>
+      </a>
+      <a mat-menu-item routerLink="/backtesting" routerLinkActive="active-menu-item">
+        <mat-icon>bar_chart</mat-icon>
+        <span>Backtesting</span>
+      </a>
+    </mat-menu>
+  </div>
+</mat-toolbar>
+
+<main class="app-main">
+  <router-outlet></router-outlet>
+</main>
+
+<footer class="app-footer">
+  <p>
+    Kraken Market Monitor · Conectado a backend FastAPI ·
+    <a href="https://github.com" target="_blank" rel="noopener">GitHub</a>
+  </p>
+</footer>

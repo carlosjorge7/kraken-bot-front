@@ -1,0 +1,172 @@
+<div class="backtesting-container">
+  <!-- Header -->
+  <div class="backtesting-header">
+    <h1>Backtesting & Performance</h1>
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="loadData()"
+      [disabled]="loading()"
+    >
+      <mat-icon>refresh</mat-icon>
+      Actualizar
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <mat-progress-bar *ngIf="loading()" mode="indeterminate"></mat-progress-bar>
+
+  <!-- Error -->
+  <div class="error-message" *ngIf="error()">
+    <mat-icon>error</mat-icon>
+    <span>{{ error() }}</span>
+  </div>
+
+  <!-- Content -->
+  <div class="content-grid" *ngIf="!loading() && !error()">
+    <!-- Métricas Card -->
+    <mat-card *ngIf="metrics()" class="metrics-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>analytics</mat-icon>
+          Métricas de Rendimiento
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="metrics-grid">
+          <div class="metric-item">
+            <span class="metric-label">Total de Predicciones</span>
+            <span class="metric-value">{{
+              metrics().total_predictions || 0
+            }}</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Predicciones Correctas</span>
+            <span class="metric-value positive">{{
+              metrics().correct_predictions || 0
+            }}</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Win Rate</span>
+            <span
+              class="metric-value"
+              [class]="getValueClass(metrics().win_rate || 0)"
+            >
+              {{ formatPercent(metrics().win_rate || 0) }}
+            </span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Precisión</span>
+            <span
+              class="metric-value"
+              [class]="getValueClass(metrics().accuracy || 0)"
+            >
+              {{ formatPercent(metrics().accuracy || 0) }}
+            </span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Sharpe Ratio</span>
+            <span class="metric-value">{{
+              (metrics().sharpe_ratio || 0).toFixed(2)
+            }}</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Max Drawdown</span>
+            <span class="metric-value negative">{{
+              formatPercent(metrics().max_drawdown || 0)
+            }}</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Resumen Card -->
+    <mat-card *ngIf="summary()" class="summary-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>summarize</mat-icon>
+          Resumen de Backtesting
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="summary-section">
+          <h3>Período de Prueba</h3>
+          <p><strong>Inicio:</strong> {{ summary().start_date || "N/A" }}</p>
+          <p><strong>Fin:</strong> {{ summary().end_date || "N/A" }}</p>
+          <p>
+            <strong>Duración:</strong> {{ summary().duration_days || 0 }} días
+          </p>
+        </div>
+
+        <div class="summary-section">
+          <h3>Resultados por Símbolo</h3>
+          <div *ngIf="summary().by_symbol" class="symbol-results">
+            <div
+              *ngFor="let item of summary().by_symbol | keyvalue"
+              class="symbol-item"
+            >
+              <strong>{{ item.key }}:</strong>
+              <span [class]="getValueClass($any(item.value).accuracy)">
+                {{ formatPercent($any(item.value).accuracy) }} accuracy
+              </span>
+              <span class="count"
+                >({{ $any(item.value).total }} predicciones)</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-section">
+          <h3>Confianza vs Precisión</h3>
+          <div *ngIf="summary().by_confidence" class="confidence-results">
+            <div
+              *ngFor="let item of summary().by_confidence | keyvalue"
+              class="confidence-item"
+            >
+              <strong>{{ item.key }}:</strong>
+              <span>{{ formatPercent($any(item.value).accuracy) }}</span>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Info Card -->
+    <mat-card class="info-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>info</mat-icon>
+          Información
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p>
+          El backtesting evalúa el rendimiento histórico del sistema de
+          predicciones. Las métricas se calculan comparando las predicciones
+          pasadas con los resultados reales del mercado.
+        </p>
+        <ul>
+          <li>
+            <strong>Win Rate:</strong> Porcentaje de predicciones que fueron
+            rentables
+          </li>
+          <li>
+            <strong>Accuracy:</strong> Porcentaje de predicciones correctas
+          </li>
+          <li><strong>Sharpe Ratio:</strong> Retorno ajustado por riesgo</li>
+          <li><strong>Max Drawdown:</strong> Máxima pérdida desde un pico</li>
+        </ul>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Empty State -->
+  <div
+    class="empty-state"
+    *ngIf="!loading() && !error() && !metrics() && !summary()"
+  >
+    <mat-icon>bar_chart</mat-icon>
+    <h3>No hay datos de backtesting disponibles</h3>
+    <p>Ejecuta el backtesting en el servidor para ver métricas</p>
+  </div>
+</div>

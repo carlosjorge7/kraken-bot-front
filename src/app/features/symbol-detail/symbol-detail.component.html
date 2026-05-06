@@ -1,0 +1,238 @@
+<div class="symbol-detail-container">
+  <!-- Header -->
+  <div class="symbol-header">
+    <button mat-icon-button (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <h1>{{ symbol() }}</h1>
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="loadData()"
+      [disabled]="loading()"
+    >
+      <mat-icon>refresh</mat-icon>
+      Actualizar
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <mat-progress-bar *ngIf="loading()" mode="indeterminate"></mat-progress-bar>
+
+  <!-- Error -->
+  <div class="error-message" *ngIf="error()">
+    <mat-icon>error</mat-icon>
+    <span>{{ error() }}</span>
+  </div>
+
+  <!-- Content -->
+  <div class="content-grid" *ngIf="!loading() && !error() && status()">
+    <!-- Price Card -->
+    <mat-card class="price-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>attach_money</mat-icon>
+          Precio Actual
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="price-info">
+          <div class="current-price">
+            {{ formatPrice(currentPrice()) }}
+          </div>
+          <div
+            class="price-change"
+            [class.positive]="isPricePositive()"
+            [class.negative]="!isPricePositive()"
+          >
+            <mat-icon>{{
+              isPricePositive() ? "arrow_upward" : "arrow_downward"
+            }}</mat-icon>
+            {{ formatPercent(priceChange()) }}
+          </div>
+        </div>
+        <mat-divider class="divider"></mat-divider>
+        <div class="market-stats">
+          <div class="stat-item">
+            <span class="stat-label">Volumen 24h</span>
+            <span class="stat-value">{{
+              status().volume_24h?.toLocaleString() || "N/A"
+            }}</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Última actualización</span>
+            <span class="stat-value">{{ status().last_update || "N/A" }}</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Prediction Card -->
+    <mat-card class="prediction-card" *ngIf="prediction()">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>analytics</mat-icon>
+          Predicción Actual
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="prediction-main">
+          <div
+            class="direction-indicator"
+            [class]="getDirectionClass(prediction()?.direction)"
+          >
+            <mat-icon>{{ getDirectionIcon(prediction()?.direction) }}</mat-icon>
+            <span class="direction-text">{{
+              prediction()?.direction || "NEUTRAL"
+            }}</span>
+          </div>
+
+          <div class="prediction-chips">
+            <mat-chip-set>
+              <mat-chip [class]="getQualityClass(prediction()?.quality)">
+                <mat-icon>verified</mat-icon>
+                Quality: {{ prediction()?.quality || "Unknown" }}
+              </mat-chip>
+              <mat-chip>
+                <mat-icon>speed</mat-icon>
+                Confidence:
+                {{ ((prediction()?.confidence || 0) * 100).toFixed(0) }}%
+              </mat-chip>
+              <mat-chip>
+                <mat-icon>schedule</mat-icon>
+                Horizon: {{ prediction()?.horizon || "N/A" }}
+              </mat-chip>
+            </mat-chip-set>
+          </div>
+        </div>
+
+        <mat-divider class="divider"></mat-divider>
+
+        <div class="prediction-details" *ngIf="prediction()?.technical_scores">
+          <h4>Scores Técnicos</h4>
+          <div class="indicators-grid">
+            <div
+              class="indicator-item"
+              *ngIf="prediction()?.technical_scores?.rsi_score !== undefined"
+            >
+              <span class="indicator-label">RSI Score</span>
+              <span class="indicator-value">{{
+                prediction()!.technical_scores!.rsi_score.toFixed(2)
+              }}</span>
+            </div>
+            <div
+              class="indicator-item"
+              *ngIf="prediction()?.technical_scores?.trend_score !== undefined"
+            >
+              <span class="indicator-label">Trend Score</span>
+              <span class="indicator-value">{{
+                prediction()!.technical_scores!.trend_score!.toFixed(2)
+              }}</span>
+            </div>
+            <div
+              class="indicator-item"
+              *ngIf="
+                prediction()?.technical_scores?.momentum_score !== undefined
+              "
+            >
+              <span class="indicator-label">Momentum Score</span>
+              <span class="indicator-value">{{
+                prediction()!.technical_scores!.momentum_score!.toFixed(2)
+              }}</span>
+            </div>
+            <div
+              class="indicator-item"
+              *ngIf="prediction()?.technical_scores?.volume_score !== undefined"
+            >
+              <span class="indicator-label">Volume Score</span>
+              <span class="indicator-value">{{
+                prediction()!.technical_scores!.volume_score!.toFixed(2)
+              }}</span>
+            </div>
+            <div
+              class="indicator-item"
+              *ngIf="prediction()?.technical_scores?.overall !== undefined"
+            >
+              <span class="indicator-label">Overall Score</span>
+              <span class="indicator-value">{{
+                prediction()!.technical_scores!.overall!.toFixed(2)
+              }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="reasons"
+          *ngIf="prediction()?.reasons && prediction()!.reasons!.length > 0"
+        >
+          <h4>Razones de la Predicción</h4>
+          <ul>
+            <li *ngFor="let reason of prediction()!.reasons">{{ reason }}</li>
+          </ul>
+        </div>
+
+        <div
+          class="confirmation"
+          *ngIf="prediction()?.confirmed && prediction()?.confirmation"
+        >
+          <h4>Confirmación Multi-Timeframe</h4>
+          <p>
+            <strong>Timeframes:</strong>
+            {{ prediction()!.confirmation!.timeframes.join(", ") }}
+          </p>
+          <p>
+            <strong>Acuerdo:</strong>
+            {{ (prediction()!.confirmation!.agreement * 100).toFixed(0) }}%
+          </p>
+          <p>
+            <strong>Boost de Confianza:</strong>
+            {{
+              (prediction()!.confirmation!.confidence_boost * 100).toFixed(0)
+            }}%
+          </p>
+        </div>
+
+        <div class="timestamp">
+          <mat-icon>schedule</mat-icon>
+          <span>{{ prediction()?.timestamp || "N/A" }}</span>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Status Info Card -->
+    <mat-card class="status-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>info</mat-icon>
+          Estado del Sistema
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="status-item">
+          <span class="status-label">Estado:</span>
+          <mat-chip [class.active-chip]="status().active">
+            {{ status().active ? "ACTIVO" : "INACTIVO" }}
+          </mat-chip>
+        </div>
+        <div class="status-item">
+          <span class="status-label">Última señal:</span>
+          <span>{{ status().last_signal || "N/A" }}</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">Próxima actualización:</span>
+          <span>{{ status().next_update || "N/A" }}</span>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="!loading() && !error() && !status()">
+    <mat-icon>search_off</mat-icon>
+    <h3>No hay datos disponibles para {{ symbol() }}</h3>
+    <p>
+      El símbolo podría no estar configurado o los datos aún no se han
+      recopilado
+    </p>
+  </div>
+</div>

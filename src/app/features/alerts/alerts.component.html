@@ -1,0 +1,128 @@
+<div class="alerts-container">
+  <!-- Header -->
+  <div class="alerts-header">
+    <div class="header-title">
+      <h1>Alertas</h1>
+      <mat-chip class="ws-status-chip" [class.connected]="wsConnected()">
+        <mat-icon>{{ wsConnected() ? "cloud_done" : "cloud_off" }}</mat-icon>
+        {{ wsConnected() ? "WebSocket Conectado" : "WebSocket Desconectado" }}
+      </mat-chip>
+    </div>
+    <div class="header-actions">
+      <button
+        mat-raised-button
+        color="accent"
+        (click)="loadAlerts()"
+        [disabled]="loading()"
+        [matBadge]="newAlertsCount()"
+        [matBadgeHidden]="newAlertsCount() === 0"
+        matBadgeColor="warn"
+      >
+        <mat-icon>refresh</mat-icon>
+        Actualizar
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <mat-progress-bar *ngIf="loading()" mode="indeterminate"></mat-progress-bar>
+
+  <!-- Error -->
+  <div class="error-message" *ngIf="error()">
+    <mat-icon>error</mat-icon>
+    <span>{{ error() }}</span>
+  </div>
+
+  <!-- Info Banner -->
+  <div class="info-banner" *ngIf="!error()">
+    <mat-icon>info</mat-icon>
+    <span>
+      Las alertas <strong>HIGH</strong> aparecerán automáticamente cuando el
+      backend las envíe por WebSocket. Esta vista muestra el historial completo.
+    </span>
+  </div>
+
+  <!-- Alerts Table -->
+  <div class="table-container" *ngIf="!loading() && !error()">
+    <table mat-table [dataSource]="alerts()" class="alerts-table">
+      <!-- Timestamp Column -->
+      <ng-container matColumnDef="timestamp">
+        <th mat-header-cell *matHeaderCellDef>Fecha y Hora</th>
+        <td mat-cell *matCellDef="let alert">
+          <div class="timestamp-cell">
+            <mat-icon>schedule</mat-icon>
+            <span>{{ formatTimestamp(alert.timestamp) }}</span>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Symbol Column -->
+      <ng-container matColumnDef="symbol">
+        <th mat-header-cell *matHeaderCellDef>Símbolo</th>
+        <td mat-cell *matCellDef="let alert">
+          <strong>{{ alert.symbol }}</strong>
+        </td>
+      </ng-container>
+
+      <!-- Type Column -->
+      <ng-container matColumnDef="type">
+        <th mat-header-cell *matHeaderCellDef>Tipo</th>
+        <td mat-cell *matCellDef="let alert">
+          <div class="type-cell" [class]="getAlertTypeClass(alert.type)">
+            <mat-icon>{{ getAlertIcon(alert.type) }}</mat-icon>
+            <span>{{ formatAlertType(alert.type) }}</span>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Severity Column -->
+      <ng-container matColumnDef="severity">
+        <th mat-header-cell *matHeaderCellDef>Severidad</th>
+        <td mat-cell *matCellDef="let alert">
+          <mat-chip
+            [class]="getSeverityClass(alert.severity)"
+            class="severity-chip"
+          >
+            <mat-icon *ngIf="alert.severity === 'HIGH'">priority_high</mat-icon>
+            {{ alert.severity || "N/A" }}
+          </mat-chip>
+        </td>
+      </ng-container>
+
+      <!-- Confidence Column -->
+      <ng-container matColumnDef="confidence">
+        <th mat-header-cell *matHeaderCellDef>Confianza</th>
+        <td mat-cell *matCellDef="let alert">
+          <span [class]="getDirectionClass(alert.direction)">
+            {{ formatConfidence(alert.confidence) }}
+          </span>
+        </td>
+      </ng-container>
+
+      <!-- Message Column -->
+      <ng-container matColumnDef="message">
+        <th mat-header-cell *matHeaderCellDef>Mensaje</th>
+        <td mat-cell *matCellDef="let alert">
+          <div class="message-cell">
+            {{ alert.message }}
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Header & Rows -->
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr
+        mat-row
+        *matRowDef="let alert; columns: displayedColumns"
+        [class.high-severity-row]="alert.severity === 'HIGH'"
+      ></tr>
+    </table>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="alerts().length === 0">
+      <mat-icon>notifications_none</mat-icon>
+      <h3>No hay alertas</h3>
+      <p>Las alertas aparecerán aquí cuando el sistema las genere</p>
+    </div>
+  </div>
+</div>

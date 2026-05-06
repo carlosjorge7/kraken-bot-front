@@ -1,0 +1,299 @@
+<div class="predictions-container">
+  <!-- Header -->
+  <div class="predictions-header">
+    <h1>Predicciones</h1>
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="loadPredictions()"
+      [disabled]="loading()"
+    >
+      <mat-icon>refresh</mat-icon>
+      Actualizar
+    </button>
+  </div>
+
+  <!-- Filters Panel -->
+  <mat-card class="filters-card">
+    <mat-card-content>
+      <h3>Filtros</h3>
+
+      <!-- Confidence Slider -->
+      <div class="filter-section">
+        <label>Confianza mínima: {{ formatConfidence(minConfidence()) }}</label>
+        <mat-slider
+          min="0"
+          max="1"
+          step="0.1"
+          [discrete]="true"
+          [showTickMarks]="true"
+        >
+          <input matSliderThumb [(ngModel)]="minConfidence" />
+        </mat-slider>
+      </div>
+
+      <!-- Quality Checkboxes -->
+      <div class="filter-section">
+        <label>Calidad:</label>
+        <div class="quality-filters">
+          <mat-checkbox
+            [checked]="isQualitySelected('HIGH')"
+            (change)="toggleQuality('HIGH')"
+            class="quality-high-check"
+          >
+            HIGH
+          </mat-checkbox>
+          <mat-checkbox
+            [checked]="isQualitySelected('MEDIUM')"
+            (change)="toggleQuality('MEDIUM')"
+            class="quality-medium-check"
+          >
+            MEDIUM
+          </mat-checkbox>
+          <mat-checkbox
+            [checked]="isQualitySelected('LOW')"
+            (change)="toggleQuality('LOW')"
+            class="quality-low-check"
+          >
+            LOW
+          </mat-checkbox>
+        </div>
+      </div>
+
+      <!-- Reset Button -->
+      <button mat-button color="accent" (click)="resetFilters()">
+        <mat-icon>clear</mat-icon>
+        Limpiar filtros
+      </button>
+
+      <!-- Results Count -->
+      <div class="results-count">
+        Mostrando {{ filteredPredictions().length }} de
+        {{ predictions().length }} predicciones
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Loading -->
+  <mat-progress-bar *ngIf="loading()" mode="indeterminate"></mat-progress-bar>
+
+  <!-- Error -->
+  <div class="error-message" *ngIf="error()">
+    <mat-icon>error</mat-icon>
+    <span>{{ error() }}</span>
+  </div>
+
+  <!-- Predictions Table -->
+  <div class="table-container" *ngIf="!loading() && !error()">
+    <table
+      mat-table
+      [dataSource]="filteredPredictions()"
+      class="predictions-table"
+    >
+      <!-- Symbol Column -->
+      <ng-container matColumnDef="symbol">
+        <th mat-header-cell *matHeaderCellDef>Símbolo</th>
+        <td mat-cell *matCellDef="let prediction">
+          <strong>{{ prediction.symbol }}</strong>
+        </td>
+      </ng-container>
+
+      <!-- Direction Column -->
+      <ng-container matColumnDef="direction">
+        <th mat-header-cell *matHeaderCellDef>Dirección</th>
+        <td mat-cell *matCellDef="let prediction">
+          <div
+            class="direction-cell"
+            [class]="getDirectionClass(prediction.direction)"
+          >
+            <mat-icon>{{ getDirectionIcon(prediction.direction) }}</mat-icon>
+            <span>{{ prediction.direction }}</span>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Confidence Column -->
+      <ng-container matColumnDef="confidence">
+        <th mat-header-cell *matHeaderCellDef>Confianza</th>
+        <td mat-cell *matCellDef="let prediction">
+          <div class="confidence-cell">
+            <span>{{ formatConfidence(prediction.confidence) }}</span>
+            <mat-progress-bar
+              mode="determinate"
+              [value]="prediction.confidence * 100"
+              class="mini-bar"
+            >
+            </mat-progress-bar>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Quality Column -->
+      <ng-container matColumnDef="quality">
+        <th mat-header-cell *matHeaderCellDef>Calidad</th>
+        <td mat-cell *matCellDef="let prediction">
+          <mat-chip [class]="getQualityClass(prediction.quality)">
+            {{ prediction.quality }}
+          </mat-chip>
+        </td>
+      </ng-container>
+
+      <!-- Horizon Column -->
+      <ng-container matColumnDef="horizon">
+        <th mat-header-cell *matHeaderCellDef>Horizonte</th>
+        <td mat-cell *matCellDef="let prediction">{{ prediction.horizon }}</td>
+      </ng-container>
+
+      <!-- Confirmed Column -->
+      <ng-container matColumnDef="confirmed">
+        <th mat-header-cell *matHeaderCellDef>Confirmado</th>
+        <td mat-cell *matCellDef="let prediction">
+          <mat-icon *ngIf="prediction.confirmed" class="confirmed-icon"
+            >check_circle</mat-icon
+          >
+          <mat-icon *ngIf="!prediction.confirmed" class="unconfirmed-icon"
+            >cancel</mat-icon
+          >
+        </td>
+      </ng-container>
+
+      <!-- Expand Column -->
+      <ng-container matColumnDef="expand">
+        <th mat-header-cell *matHeaderCellDef>Detalles</th>
+        <td mat-cell *matCellDef="let prediction">
+          <button mat-icon-button (click)="toggleExpand(prediction)">
+            <mat-icon>{{
+              isExpanded(prediction) ? "expand_less" : "expand_more"
+            }}</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <!-- Header & Rows -->
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let prediction; columns: displayedColumns"></tr>
+
+      <!-- Expanded Row -->
+      <tr
+        class="expanded-row"
+        *matRowDef="
+          let prediction;
+          columns: ['expandedDetail'];
+          when: isExpanded
+        "
+      >
+        <td colspan="7">
+          <div class="expanded-content">
+            <!-- Reasons -->
+            <div
+              class="detail-section"
+              *ngIf="prediction.reasons && prediction.reasons.length > 0"
+            >
+              <h4>Razones de la Predicción</h4>
+              <ul>
+                <li *ngFor="let reason of prediction.reasons">{{ reason }}</li>
+              </ul>
+            </div>
+
+            <!-- Technical Scores -->
+            <div class="detail-section" *ngIf="prediction.technical_scores">
+              <h4>Scores Técnicos</h4>
+              <div class="scores-grid">
+                <div class="score-item">
+                  <span class="score-label">RSI Score:</span>
+                  <span class="score-value">{{
+                    prediction.technical_scores.rsi_score.toFixed(2)
+                  }}</span>
+                </div>
+                <div
+                  class="score-item"
+                  *ngIf="prediction.technical_scores.trend_score !== undefined"
+                >
+                  <span class="score-label">Trend Score:</span>
+                  <span class="score-value">{{
+                    prediction.technical_scores.trend_score.toFixed(2)
+                  }}</span>
+                </div>
+                <div
+                  class="score-item"
+                  *ngIf="
+                    prediction.technical_scores.momentum_score !== undefined
+                  "
+                >
+                  <span class="score-label">Momentum Score:</span>
+                  <span class="score-value">{{
+                    prediction.technical_scores.momentum_score.toFixed(2)
+                  }}</span>
+                </div>
+                <div
+                  class="score-item"
+                  *ngIf="prediction.technical_scores.overall !== undefined"
+                >
+                  <span class="score-label">Overall:</span>
+                  <strong class="score-value">{{
+                    prediction.technical_scores.overall.toFixed(2)
+                  }}</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Confirmation Multi-timeframe -->
+            <div class="detail-section" *ngIf="prediction.confirmation">
+              <h4>Confirmación Multi-Timeframe</h4>
+              <div class="confirmation-info">
+                <p>
+                  <strong>Timeframes:</strong>
+                  {{ prediction.confirmation.timeframes.join(", ") }}
+                </p>
+                <p>
+                  <strong>Acuerdo:</strong>
+                  {{ (prediction.confirmation.agreement * 100).toFixed(0) }}%
+                </p>
+                <p>
+                  <strong>Boost de confianza:</strong>
+                  {{
+                    (prediction.confirmation.confidence_boost * 100).toFixed(0)
+                  }}%
+                </p>
+              </div>
+            </div>
+
+            <!-- No Prediction -->
+            <div
+              class="detail-section no-prediction-section"
+              *ngIf="prediction.no_prediction"
+            >
+              <mat-icon>info</mat-icon>
+              <div>
+                <h4>Sin Predicción</h4>
+                <p>
+                  {{
+                    prediction.no_prediction_reason ||
+                      "No se pudo generar una predicción confiable"
+                  }}
+                </p>
+              </div>
+            </div>
+
+            <!-- Timestamp -->
+            <div class="detail-section timestamp-section">
+              <mat-icon>schedule</mat-icon>
+              <span>{{ formatTime(prediction.timestamp) }}</span>
+            </div>
+          </div>
+        </td>
+      </tr>
+
+      <ng-container matColumnDef="expandedDetail">
+        <td mat-cell *matCellDef="let prediction" colspan="7"></td>
+      </ng-container>
+    </table>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="filteredPredictions().length === 0">
+      <mat-icon>filter_list_off</mat-icon>
+      <h3>No hay predicciones que coincidan con los filtros</h3>
+      <p>Intenta ajustar los filtros para ver más resultados</p>
+    </div>
+  </div>
+</div>

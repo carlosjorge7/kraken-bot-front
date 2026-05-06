@@ -1,0 +1,368 @@
+.symbol-detail-container {
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.symbol-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+
+  h1 {
+    flex: 1;
+    margin: 0;
+    font-size: 28px;
+    font-weight: 500;
+  }
+
+  button mat-icon {
+    margin-right: 4px;
+  }
+}
+
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background-color: #ffebee;
+  color: #c62828;
+  border-radius: 4px;
+  margin-bottom: 24px;
+
+  mat-icon {
+    color: #c62828;
+  }
+}
+
+.content-grid {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: 1fr;
+}
+
+.price-card,
+.prediction-card,
+.status-card {
+  mat-card-header {
+    margin-bottom: 16px;
+
+    mat-card-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 20px;
+
+      mat-icon {
+        color: #3f51b5;
+      }
+    }
+  }
+}
+
+.price-info {
+  .current-price {
+    font-size: 48px;
+    font-weight: 700;
+    color: #3f51b5;
+    margin-bottom: 12px;
+  }
+
+  .price-change {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 24px;
+    font-weight: 600;
+
+    &.positive {
+      color: #4caf50;
+    }
+
+    &.negative {
+      color: #f44336;
+    }
+
+    mat-icon {
+      font-size: 28px;
+      width: 28px;
+      height: 28px;
+    }
+  }
+}
+
+.divider {
+  margin: 24px 0;
+}
+
+.market-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    .stat-label {
+      font-size: 12px;
+      color: rgba(0, 0, 0, 0.6);
+      text-transform: uppercase;
+    }
+
+    .stat-value {
+      font-size: 16px;
+      font-weight: 500;
+    }
+  }
+}
+
+.prediction-main {
+  .direction-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 32px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+
+    mat-icon {
+      font-size: 64px;
+      width: 64px;
+      height: 64px;
+    }
+
+    .direction-text {
+      font-size: 36px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    &.up {
+      background: linear-gradient(135deg, #4caf50 0%, #81c784 100%);
+      color: white;
+    }
+
+    &.down {
+      background: linear-gradient(135deg, #f44336 0%, #e57373 100%);
+      color: white;
+    }
+
+    &.neutral {
+      background: linear-gradient(135deg, #9e9e9e 0%, #bdbdbd 100%);
+      color: white;
+    }
+  }
+
+  .prediction-chips {
+    mat-chip-set {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    mat-chip {
+      mat-icon {
+        margin-right: 4px;
+      }
+
+      &.high-quality {
+        background-color: #e8f5e9;
+        color: #2e7d32;
+      }
+
+      &.medium-quality {
+        background-color: #fff3e0;
+        color: #e65100;
+      }
+
+      &.low-quality {
+        background-color: #fce4ec;
+        color: #c2185b;
+      }
+    }
+  }
+}
+
+.prediction-details {
+  h4 {
+    font-size: 16px;
+    font-weight: 500;
+    margin: 0 0 16px 0;
+  }
+
+  .indicators-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+
+    .indicator-item {
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      background-color: #f5f5f5;
+      border-radius: 8px;
+
+      .indicator-label {
+        font-size: 12px;
+        color: rgba(0, 0, 0, 0.6);
+        margin-bottom: 4px;
+      }
+
+      .indicator-value {
+        font-size: 18px;
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+.explanation,
+.recommendation,
+.reasons,
+.confirmation {
+  margin-top: 24px;
+
+  h4 {
+    font-size: 16px;
+    font-weight: 500;
+    margin: 0 0 8px 0;
+  }
+
+  p {
+    margin: 4px 0;
+    line-height: 1.6;
+    color: rgba(0, 0, 0, 0.7);
+
+    strong {
+      color: rgba(0, 0, 0, 0.87);
+    }
+  }
+
+  ul {
+    margin: 8px 0;
+    padding-left: 24px;
+
+    li {
+      margin-bottom: 8px;
+      line-height: 1.6;
+      color: rgba(0, 0, 0, 0.7);
+    }
+  }
+}
+
+.timestamp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  color: rgba(0, 0, 0, 0.6);
+  font-size: 14px;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.status-card {
+  .status-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    .status-label {
+      font-weight: 500;
+    }
+
+    .active-chip {
+      background-color: #e8f5e9;
+      color: #2e7d32;
+    }
+  }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 24px;
+  text-align: center;
+
+  mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    color: rgba(0, 0, 0, 0.3);
+    margin-bottom: 16px;
+  }
+
+  h3 {
+    margin: 0 0 8px 0;
+    font-size: 20px;
+    font-weight: 500;
+  }
+
+  p {
+    margin: 0;
+    color: rgba(0, 0, 0, 0.6);
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .symbol-detail-container {
+    padding: 16px;
+  }
+
+  .symbol-header {
+    h1 {
+      font-size: 20px;
+    }
+  }
+
+  .price-info {
+    .current-price {
+      font-size: 36px;
+    }
+
+    .price-change {
+      font-size: 18px;
+    }
+  }
+
+  .prediction-main {
+    .direction-indicator {
+      padding: 24px;
+
+      mat-icon {
+        font-size: 48px;
+        width: 48px;
+        height: 48px;
+      }
+
+      .direction-text {
+        font-size: 24px;
+      }
+    }
+  }
+
+  .market-stats {
+    grid-template-columns: 1fr;
+  }
+}

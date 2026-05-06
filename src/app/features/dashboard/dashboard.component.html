@@ -1,0 +1,155 @@
+<div class="dashboard-container">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <h1>Crypto Market Dashboard</h1>
+    <div class="header-actions">
+      <span class="last-update" *ngIf="lastUpdate()">
+        Última actualización: {{ formatTime(lastUpdate()!.toISOString()) }}
+      </span>
+      <button
+        mat-raised-button
+        color="primary"
+        (click)="loadPredictions()"
+        [disabled]="loading()"
+      >
+        <mat-icon>refresh</mat-icon>
+        Actualizar
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <mat-progress-bar *ngIf="loading()" mode="indeterminate"></mat-progress-bar>
+
+  <!-- Error -->
+  <div class="error-message" *ngIf="error()">
+    <mat-icon>error</mat-icon>
+    <span>{{ error() }}</span>
+  </div>
+
+  <!-- Cards Grid -->
+  <div class="cards-grid" *ngIf="!loading() && !error()">
+    <mat-card
+      *ngFor="let prediction of predictionsBySymbol()"
+      class="prediction-card"
+    >
+      <!-- Card Header -->
+      <mat-card-header>
+        <mat-card-title>
+          <div class="symbol-header">
+            <span class="symbol">{{ prediction.symbol }}</span>
+            <mat-icon
+              [class]="getDirectionClass(prediction.direction)"
+              class="direction-icon"
+            >
+              {{ getDirectionIcon(prediction.direction) }}
+            </mat-icon>
+          </div>
+        </mat-card-title>
+        <mat-card-subtitle>{{ prediction.horizon }}</mat-card-subtitle>
+      </mat-card-header>
+
+      <!-- Card Content -->
+      <mat-card-content>
+        <!-- Direction & Confidence -->
+        <div class="metric-row">
+          <div class="metric">
+            <span class="label">Dirección</span>
+            <span [class]="'value ' + getDirectionClass(prediction.direction)">
+              {{ prediction.direction || "N/A" }}
+            </span>
+          </div>
+          <div class="metric">
+            <span class="label">Confianza</span>
+            <span class="value">{{
+              formatConfidence(prediction.confidence)
+            }}</span>
+          </div>
+        </div>
+
+        <!-- Confidence Bar -->
+        <mat-progress-bar
+          mode="determinate"
+          [value]="prediction.confidence * 100"
+          [color]="getProgressColor(prediction.confidence)"
+        >
+        </mat-progress-bar>
+
+        <!-- Quality & Confirmed -->
+        <div class="chips-row">
+          <mat-chip-set>
+            <mat-chip [class]="getQualityClass(prediction.quality)">
+              {{ prediction.quality }}
+            </mat-chip>
+            <mat-chip *ngIf="prediction.confirmed" class="confirmed-chip">
+              <mat-icon>check_circle</mat-icon>
+              Confirmado
+            </mat-chip>
+          </mat-chip-set>
+        </div>
+
+        <!-- Technical Scores -->
+        <div class="technical-scores" *ngIf="prediction.technical_scores">
+          <h4>Scores Técnicos</h4>
+          <div class="score-item">
+            <span>RSI Score:</span>
+            <span class="score-value">{{
+              prediction.technical_scores.rsi_score.toFixed(2)
+            }}</span>
+          </div>
+          <div class="score-item" *ngIf="prediction.technical_scores.overall">
+            <span>Overall:</span>
+            <span class="score-value">{{
+              prediction.technical_scores.overall.toFixed(2)
+            }}</span>
+          </div>
+        </div>
+
+        <!-- Reasons -->
+        <div
+          class="reasons"
+          *ngIf="prediction.reasons && prediction.reasons.length > 0"
+        >
+          <h4>Razones</h4>
+          <ul>
+            <li *ngFor="let reason of prediction.reasons">{{ reason }}</li>
+          </ul>
+        </div>
+
+        <!-- No Prediction -->
+        <div class="no-prediction" *ngIf="prediction.no_prediction">
+          <mat-icon>info</mat-icon>
+          <span>{{
+            prediction.no_prediction_reason || "Sin predicción disponible"
+          }}</span>
+        </div>
+      </mat-card-content>
+
+      <!-- Card Footer -->
+      <mat-card-footer>
+        <div class="footer-content">
+          <span class="timestamp">{{ formatTime(prediction.timestamp) }}</span>
+          <a
+            mat-stroked-button
+            color="primary"
+            [routerLink]="['/symbol', prediction.symbol]"
+            class="details-button"
+          >
+            <mat-icon>open_in_new</mat-icon>
+            Ver Detalles
+          </a>
+        </div>
+      </mat-card-footer>
+    </mat-card>
+  </div>
+
+  <!-- Empty State -->
+  <div
+    class="empty-state"
+    *ngIf="!loading() && !error() && predictionsBySymbol().length === 0"
+  >
+    <mat-icon>inbox</mat-icon>
+    <h3>No hay predicciones disponibles</h3>
+    <p>El sistema no ha generado predicciones aún</p>
+  </div>
+</div>
