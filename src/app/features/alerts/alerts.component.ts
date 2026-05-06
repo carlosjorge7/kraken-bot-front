@@ -7,23 +7,13 @@ import { MatButtonModule } from "@angular/material/button";
 import { MatProgressBarModule } from "@angular/material/progress-bar";
 import { MatSnackBar, MatSnackBarModule } from "@angular/material/snack-bar";
 import { MatBadgeModule } from "@angular/material/badge";
+import { BreakpointObserver } from "@angular/cdk/layout";
 import { Subscription } from "rxjs";
 import { ApiService } from "../../core/services/api.service";
 import { WebSocketService } from "../../core/services/websocket.service";
 import { Alert, AlertType } from "../../core/models/alert.model";
 import { Quality, Direction } from "../../core/models/prediction.model";
 
-/**
- * ALERTS COMPONENT
- *
- * Muestra alertas del sistema:
- * - Historial completo (GET /api/alerts)
- * - Alertas en tiempo real por WebSocket (WS /ws/alerts)
- * - Toast/Snackbar solo para HIGH quality
- * - Tabla ordenada por más recientes
- *
- * NO decide cuándo alertar. Solo visualiza lo que envía el backend.
- */
 @Component({
   selector: "app-alerts",
   standalone: true,
@@ -41,17 +31,13 @@ import { Quality, Direction } from "../../core/models/prediction.model";
   styleUrl: "./alerts.component.scss",
 })
 export class AlertsComponent implements OnInit, OnDestroy {
-  // Columns para mat-table
-  readonly displayedColumns: string[] = [
-    "timestamp",
-    "symbol",
-    "type",
-    "severity",
-    "confidence",
-    "message",
+  private readonly DESKTOP_COLUMNS = [
+    "timestamp", "symbol", "type", "severity", "confidence", "message",
   ];
+  private readonly MOBILE_COLUMNS = ["symbol", "type", "severity", "message"];
 
-  // Signals para estado
+  displayedColumns: string[] = [...this.DESKTOP_COLUMNS];
+
   readonly alerts = signal<Alert[]>([]);
   readonly loading = signal<boolean>(false);
   readonly error = signal<string | null>(null);
@@ -59,26 +45,33 @@ export class AlertsComponent implements OnInit, OnDestroy {
   readonly newAlertsCount = signal<number>(0);
 
   private wsSubscription?: Subscription;
+  private bpSubscription?: Subscription;
 
   constructor(
     private readonly apiService: ApiService,
     private readonly wsService: WebSocketService,
-    private readonly snackBar: MatSnackBar
+    private readonly snackBar: MatSnackBar,
+    private readonly breakpointObserver: BreakpointObserver
   ) {}
 
   ngOnInit(): void {
     this.loadAlerts();
     this.connectWebSocket();
+    this.bpSubscription = this.breakpointObserver
+      .observe(["(max-width: 768px)"])
+      .subscribe((result) => {
+        this.displayedColumns = result.matches
+          ? [...this.MOBILE_COLUMNS]
+          : [...this.DESKTOP_COLUMNS];
+      });
   }
 
   ngOnDestroy(): void {
     this.wsSubscription?.unsubscribe();
+    this.bpSubscription?.unsubscribe();
     this.wsService.disconnect();
   }
 
-  /**
-   * Cargar historial de alertas desde la API
-   */
   loadAlerts(): void {
     this.loading.set(true);
     this.error.set(null);
@@ -97,30 +90,17 @@ export class AlertsComponent implements OnInit, OnDestroy {
     });
   }
 
-  /**
-   * Conectar WebSocket para alertas en tiempo real
-   */
   private connectWebSocket(): void {
     this.wsService.connect();
 
     this.wsSubscription = this.wsService.alerts$.subscribe({
       next: (alert) => {
-        console.log("Nueva alerta recibida:", alert);
+        if (!alert.severity || (alert as any).type === "heartbeat") return;
 
-        // Ignorar heartbeats u otros mensajes sin severity
-        if (!alert.severity || (alert as any).type === "heartbeat") {
-          console.log("Heartbeat o mensaje sin severity ignorado");
-          return;
-        }
-
-        // Agregar al inicio de la lista
         const currentAlerts = this.alerts();
         this.alerts.set([alert, ...currentAlerts]);
-
-        // Incrementar contador
         this.newAlertsCount.update((count) => count + 1);
 
-        // Mostrar snackbar solo para HIGH quality
         if (alert.severity === "HIGH") {
           this.showHighAlertNotification(alert);
         }
@@ -131,12 +111,8 @@ export class AlertsComponent implements OnInit, OnDestroy {
     });
   }
 
-  /**
-   * Mostrar notificación para alertas HIGH
-   */
   private showHighAlertNotification(alert: Alert): void {
     const message = `🚨 ${alert.symbol} - ${alert.message}`;
-
     this.snackBar.open(message, "Ver", {
       duration: 10000,
       horizontalPosition: "end",
@@ -145,48 +121,30 @@ export class AlertsComponent implements OnInit, OnDestroy {
     });
   }
 
-  /**
-   * Ordenar alertas por timestamp (más recientes primero)
-   */
   private sortAlertsByTimestamp(alerts: Alert[]): Alert[] {
     return [...alerts].sort((a, b) => {
       return new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime();
     });
   }
 
-  /**
-   * Limpiar contador de nuevas alertas
-   */
   clearNewAlertsCount(): void {
     this.newAlertsCount.set(0);
   }
 
-  /**
-   * Formatear timestamp
-   */
   formatTimestamp(timestamp: string): string {
     return new Date(timestamp).toLocaleString("es-ES");
   }
 
-  /**
-   * Obtener clase CSS según severity
-   */
   getSeverityClass(severity?: Quality): string {
     if (!severity) return "severity-low";
     return `severity-${severity.toLowerCase()}`;
   }
 
-  /**
-   * Obtener clase CSS según el tipo de alerta
-   */
   getAlertTypeClass(type?: AlertType): string {
     if (!type) return "alert-type-unknown";
     return `alert-type-${type.toLowerCase().replace(/_/g, "-")}`;
   }
 
-  /**
-   * Obtener icono según el tipo de alerta
-   */
   getAlertIcon(type?: AlertType): string {
     if (!type) return "notifications";
     switch (type) {
@@ -205,25 +163,16 @@ export class AlertsComponent implements OnInit, OnDestroy {
     }
   }
 
-  /**
-   * Formatear tipo de alerta para display
-   */
   formatAlertType(type?: AlertType): string {
     if (!type) return "N/A";
     return type.replace(/_/g, " ");
   }
 
-  /**
-   * Formatear confidence como porcentaje
-   */
   formatConfidence(confidence?: number): string {
     if (confidence === undefined) return "N/A";
     return `${(confidence * 100).toFixed(0)}%`;
   }
 
-  /**
-   * Obtener clase CSS según la dirección
-   */
   getDirectionClass(direction?: Direction): string {
     if (!direction) return "";
     return `direction-${direction.toLowerCase()}`;

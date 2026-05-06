@@ -19,43 +19,52 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
 
   .toolbar-icon {
     font-size: 28px;
     width: 28px;
     height: 28px;
+    flex-shrink: 0;
   }
 
   .toolbar-title {
     font-size: 20px;
     font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 
 .toolbar-nav {
   display: flex;
-  gap: 8px;
+  gap: 4px;
 
   a {
     mat-icon {
-      margin-right: 8px;
+      margin-right: 6px;
     }
 
     &.active-link {
-      background-color: rgba(255, 255, 255, 0.1);
+      background-color: rgba(255, 255, 255, 0.15);
     }
   }
 }
 
+.mobile-menu-btn {
+  display: none;
+}
+
 .app-main {
-  min-height: calc(100vh - 64px - 56px); // 100vh - toolbar - footer
+  min-height: calc(100vh - 64px - 56px);
   background-color: #f5f5f5;
 }
 
 .app-footer {
   background-color: #263238;
   color: rgba(255, 255, 255, 0.7);
-  padding: 20px;
+  padding: 16px 20px;
   text-align: center;
 
   p {
@@ -73,26 +82,42 @@
   }
 }
 
-// Responsive
+// Tablet
 @media (max-width: 768px) {
-  .toolbar-content {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 8px 16px;
-  }
-
-  .toolbar-nav {
-    width: 100%;
-    margin-top: 8px;
-    flex-wrap: wrap;
-
-    a {
-      flex: 1;
-      min-width: 120px;
+  .toolbar-left {
+    .toolbar-title {
+      font-size: 17px;
     }
   }
 
+  .toolbar-nav {
+    display: none;
+  }
+
+  .mobile-menu-btn {
+    display: flex;
+  }
+
   .app-main {
-    min-height: calc(100vh - 120px - 56px);
+    min-height: calc(100vh - 56px - 56px);
+  }
+}
+
+// Phone
+@media (max-width: 480px) {
+  .toolbar-content {
+    padding: 0 8px;
+  }
+
+  .toolbar-left {
+    .toolbar-title {
+      font-size: 15px;
+    }
+
+    .toolbar-icon {
+      font-size: 22px;
+      width: 22px;
+      height: 22px;
+    }
   }
 }

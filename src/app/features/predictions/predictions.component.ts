@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, computed } from "@angular/core";
+import { Component, OnInit, OnDestroy, signal, computed } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { MatTableModule } from "@angular/material/table";
@@ -10,6 +10,8 @@ import { MatCheckboxModule } from "@angular/material/checkbox";
 import { MatButtonModule } from "@angular/material/button";
 import { MatProgressBarModule } from "@angular/material/progress-bar";
 import { MatCardModule } from "@angular/material/card";
+import { BreakpointObserver } from "@angular/cdk/layout";
+import { Subscription } from "rxjs";
 import { ApiService } from "../../core/services/api.service";
 import {
   Prediction,
@@ -17,16 +19,6 @@ import {
   Direction,
 } from "../../core/models/prediction.model";
 
-/**
- * PREDICTIONS COMPONENT
- *
- * Vista detallada de predicciones con:
- * - Tabla expandible (mat-table + mat-expansion-panel)
- * - Filtros por confidence (slider) y quality (checkboxes)
- * - Detalles completos: reasons, scores, confirmation
- *
- * NO calcula nada. Solo visualiza datos del backend.
- */
 @Component({
   selector: "app-predictions",
   standalone: true,
@@ -46,30 +38,23 @@ import {
   templateUrl: "./predictions.component.html",
   styleUrl: "./predictions.component.scss",
 })
-export class PredictionsComponent implements OnInit {
-  // Columns para mat-table
-  readonly displayedColumns: string[] = [
-    "symbol",
-    "direction",
-    "confidence",
-    "quality",
-    "horizon",
-    "confirmed",
-    "expand",
+export class PredictionsComponent implements OnInit, OnDestroy {
+  private readonly DESKTOP_COLUMNS = [
+    "symbol", "direction", "confidence", "quality", "horizon", "confirmed", "expand",
   ];
+  private readonly MOBILE_COLUMNS = ["symbol", "direction", "confidence", "expand"];
 
-  // Signals para estado
+  displayedColumns: string[] = [...this.DESKTOP_COLUMNS];
+
   readonly predictions = signal<Prediction[]>([]);
   readonly loading = signal<boolean>(false);
   readonly error = signal<string | null>(null);
 
-  // Filtros
   readonly minConfidence = signal<number>(0);
   readonly selectedQualities = signal<Set<Quality>>(
     new Set(["LOW", "MEDIUM", "HIGH"])
   );
 
-  // Computed: predicciones filtradas
   readonly filteredPredictions = computed(() => {
     const preds = this.predictions();
     const minConf = this.minConfidence();
@@ -82,18 +67,30 @@ export class PredictionsComponent implements OnInit {
     });
   });
 
-  // Estado de expansión
   readonly expandedPrediction = signal<Prediction | null>(null);
 
-  constructor(private readonly apiService: ApiService) {}
+  private bpSubscription?: Subscription;
+
+  constructor(
+    private readonly apiService: ApiService,
+    private readonly breakpointObserver: BreakpointObserver
+  ) {}
 
   ngOnInit(): void {
     this.loadPredictions();
+    this.bpSubscription = this.breakpointObserver
+      .observe(["(max-width: 768px)"])
+      .subscribe((result) => {
+        this.displayedColumns = result.matches
+          ? [...this.MOBILE_COLUMNS]
+          : [...this.DESKTOP_COLUMNS];
+      });
   }
 
-  /**
-   * Cargar predicciones desde la API
-   */
+  ngOnDestroy(): void {
+    this.bpSubscription?.unsubscribe();
+  }
+
   loadPredictions(): void {
     this.loading.set(true);
     this.error.set(null);
@@ -111,24 +108,15 @@ export class PredictionsComponent implements OnInit {
     });
   }
 
-  /**
-   * Toggle expansión de fila
-   */
   toggleExpand(prediction: Prediction): void {
     const current = this.expandedPrediction();
     this.expandedPrediction.set(current === prediction ? null : prediction);
   }
 
-  /**
-   * Check si una fila está expandida
-   */
   isExpanded = (prediction: Prediction): boolean => {
     return this.expandedPrediction() === prediction;
   };
 
-  /**
-   * Toggle quality filter
-   */
   toggleQuality(quality: Quality): void {
     const qualities = new Set(this.selectedQualities());
     if (qualities.has(quality)) {
@@ -139,39 +127,24 @@ export class PredictionsComponent implements OnInit {
     this.selectedQualities.set(qualities);
   }
 
-  /**
-   * Check si una quality está seleccionada
-   */
   isQualitySelected(quality: Quality): boolean {
     return this.selectedQualities().has(quality);
   }
 
-  /**
-   * Reset filtros
-   */
   resetFilters(): void {
     this.minConfidence.set(0);
     this.selectedQualities.set(new Set(["LOW", "MEDIUM", "HIGH"]));
   }
 
-  /**
-   * Formatear confidence como porcentaje
-   */
   formatConfidence(confidence: number): string {
     return `${(confidence * 100).toFixed(0)}%`;
   }
 
-  /**
-   * Obtener clase CSS según la dirección
-   */
   getDirectionClass(direction?: Direction): string {
     if (!direction) return "direction-neutral";
     return `direction-${direction.toLowerCase()}`;
   }
 
-  /**
-   * Obtener icono según la dirección
-   */
   getDirectionIcon(direction?: Direction): string {
     if (!direction) return "remove";
     switch (direction) {
@@ -185,17 +158,11 @@ export class PredictionsComponent implements OnInit {
     }
   }
 
-  /**
-   * Obtener clase CSS según la calidad
-   */
   getQualityClass(quality?: Quality): string {
     if (!quality) return "quality-low";
     return `quality-${quality.toLowerCase()}`;
   }
 
-  /**
-   * Formatear timestamp
-   */
   formatTime(timestamp: string): string {
     return new Date(timestamp).toLocaleString("es-ES");
   }

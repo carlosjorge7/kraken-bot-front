@@ -15,6 +15,10 @@
     margin: 0;
     font-size: 28px;
     font-weight: 500;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   button mat-icon {
@@ -34,6 +38,7 @@
 
   mat-icon {
     color: #c62828;
+    flex-shrink: 0;
   }
 }
 
@@ -55,9 +60,7 @@
       gap: 12px;
       font-size: 20px;
 
-      mat-icon {
-        color: #3f51b5;
-      }
+      mat-icon { color: #3f51b5; }
     }
   }
 }
@@ -68,6 +71,7 @@
     font-weight: 700;
     color: #3f51b5;
     margin-bottom: 12px;
+    word-break: break-all;
   }
 
   .price-change {
@@ -77,13 +81,8 @@
     font-size: 24px;
     font-weight: 600;
 
-    &.positive {
-      color: #4caf50;
-    }
-
-    &.negative {
-      color: #f44336;
-    }
+    &.positive { color: #4caf50; }
+    &.negative { color: #f44336; }
 
     mat-icon {
       font-size: 28px;
@@ -116,6 +115,7 @@
     .stat-value {
       font-size: 16px;
       font-weight: 500;
+      word-break: break-all;
     }
   }
 }
@@ -166,26 +166,13 @@
       flex-wrap: wrap;
     }
 
-    mat-chip {
-      mat-icon {
-        margin-right: 4px;
-      }
-
-      &.high-quality {
-        background-color: #e8f5e9;
-        color: #2e7d32;
-      }
-
-      &.medium-quality {
-        background-color: #fff3e0;
-        color: #e65100;
-      }
-
-      &.low-quality {
-        background-color: #fce4ec;
-        color: #c2185b;
-      }
+    mat-chip mat-icon {
+      margin-right: 4px;
     }
+
+    .high-quality { background-color: #e8f5e9; color: #2e7d32; }
+    .medium-quality { background-color: #fff3e0; color: #e65100; }
+    .low-quality { background-color: #fce4ec; color: #c2185b; }
   }
 }
 
@@ -198,7 +185,7 @@
 
   .indicators-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
     gap: 12px;
 
     .indicator-item {
@@ -239,9 +226,7 @@
     line-height: 1.6;
     color: rgba(0, 0, 0, 0.7);
 
-    strong {
-      color: rgba(0, 0, 0, 0.87);
-    }
+    strong { color: rgba(0, 0, 0, 0.87); }
   }
 
   ul {
@@ -273,26 +258,21 @@
   }
 }
 
-.status-card {
-  .status-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 0;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+.status-card .status-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+  gap: 8px;
 
-    &:last-child {
-      border-bottom: none;
-    }
+  &:last-child { border-bottom: none; }
 
-    .status-label {
-      font-weight: 500;
-    }
+  .status-label { font-weight: 500; }
 
-    .active-chip {
-      background-color: #e8f5e9;
-      color: #2e7d32;
-    }
+  .active-chip {
+    background-color: #e8f5e9;
+    color: #2e7d32;
   }
 }
 
@@ -324,45 +304,83 @@
   }
 }
 
-// Responsive
+// Tablet
 @media (max-width: 768px) {
   .symbol-detail-container {
     padding: 16px;
   }
 
-  .symbol-header {
-    h1 {
-      font-size: 20px;
-    }
+  .symbol-header h1 {
+    font-size: 22px;
   }
 
   .price-info {
-    .current-price {
-      font-size: 36px;
+    .current-price { font-size: 36px; }
+    .price-change { font-size: 18px; }
+  }
+
+  .prediction-main .direction-indicator {
+    padding: 24px;
+    gap: 12px;
+
+    mat-icon {
+      font-size: 48px;
+      width: 48px;
+      height: 48px;
     }
 
+    .direction-text { font-size: 28px; }
+  }
+
+  .market-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+// Phone
+@media (max-width: 480px) {
+  .symbol-detail-container {
+    padding: 12px;
+  }
+
+  .symbol-header {
+    gap: 8px;
+
+    h1 { font-size: 18px; }
+  }
+
+  .price-info {
+    .current-price { font-size: 28px; }
     .price-change {
-      font-size: 18px;
+      font-size: 16px;
+
+      mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+      }
     }
   }
 
-  .prediction-main {
-    .direction-indicator {
-      padding: 24px;
+  .prediction-main .direction-indicator {
+    padding: 16px;
+    flex-direction: column;
+    gap: 8px;
 
-      mat-icon {
-        font-size: 48px;
-        width: 48px;
-        height: 48px;
-      }
-
-      .direction-text {
-        font-size: 24px;
-      }
+    mat-icon {
+      font-size: 40px;
+      width: 40px;
+      height: 40px;
     }
+
+    .direction-text { font-size: 22px; }
   }
 
   .market-stats {
     grid-template-columns: 1fr;
+  }
+
+  .prediction-details .indicators-grid {
+    grid-template-columns: 1fr 1fr;
   }
 }
